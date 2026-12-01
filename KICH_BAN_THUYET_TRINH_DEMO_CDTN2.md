@@ -1,177 +1,191 @@
-# KỊCH BẢN THUYẾT TRÌNH VÀ DEMO HỆ THỐNG THỰC TẾ (CĐTN2)
-**Thời lượng dự kiến:** 8 - 10 phút  
-**Hình thức trình bày:** Vừa thao tác trực tiếp trên màn hình vừa thuyết minh (Live Demo)
+# KỊCH BẢN THUYẾT TRÌNH & THAO TÁC TỪ ĐẦU ĐẾN KẾT THÚC (CĐTN2)
+
+**Thời lượng dự kiến:** 7 – 9 phút  
+**Nguyên tắc trình bày:** Đi từ **Slide lý thuyết (Canva)** $\rightarrow$ **Mở Ubuntu WSL2 nói & chạy trực tiếp** $\rightarrow$ **Quay lại Slide cảm ơn**. Mọi câu lệnh đều tách ngắn từng dòng, dễ bấm, không gộp chuỗi dài.
 
 ---
 
-## 1. CÁC LỆNH KHỞI ĐỘNG HỆ THỐNG TRƯỚC KHI THUYẾT TRÌNH (PRE-FLIGHT SETUP)
+## PHẦN 1: CHUẨN BỊ MỞ SẴN TRƯỚC KHI BẮT ĐẦU (3 PHÚT TRƯỚC GIỜ BẢO VỆ)
 
-Trước khi bước lên bục bảo vệ hoặc bắt đầu trình chiếu màn hình (khoảng 3–5 phút), hãy mở **PowerShell** hoặc **Windows Terminal** và thực hiện các bước sau để đảm bảo mọi dịch vụ đều sẵn sàng:
+### Bước 1: Mở Ubuntu và bật các dịch vụ
+Mở **Windows Terminal** (hoặc PowerShell), gõ lần lượt từng lệnh ngắn sau:
 
-### Bước 1: Khởi động toàn bộ dịch vụ (Nginx & PM2 Backend)
-* **Cách nhanh (chạy 1 dòng lệnh duy nhất trên PowerShell):**
-  ```powershell
-  wsl -d Ubuntu -e bash -c "sudo systemctl start nginx; pm2 resurrect || pm2 start /mnt/c/Users/ADMIN/Desktop/test-bandoan/deployment/ecosystem.config.js"
-  ```
-* **Hoặc vào trực tiếp terminal Ubuntu (`wsl -d Ubuntu`):**
-  ```bash
-  sudo systemctl start nginx
-  pm2 start /mnt/c/Users/ADMIN/Desktop/test-bandoan/deployment/ecosystem.config.js
-  ```
+1. Vào môi trường Ubuntu:
+   ```powershell
+   wsl -d Ubuntu
+   ```
+2. Di chuyển vào thư mục dự án:
+   ```bash
+   cd /mnt/c/Users/ADMIN/Desktop/test-bandoan
+   ```
+3. Khởi động Nginx:
+   ```bash
+   sudo systemctl start nginx
+   ```
+4. Khởi động Backend bằng PM2:
+   ```bash
+   pm2 start deployment/ecosystem.config.js
+   ```
+5. Kiểm tra nhanh Web đã lên chưa (phải thấy `200 OK`):
+   ```bash
+   curl -I http://localhost
+   ```
+6. Kiểm tra nhanh API đã thông chưa (phải thấy `200 OK`):
+   ```bash
+   curl -I http://localhost/api/products
+   ```
 
-### Bước 2: Kiểm tra nhanh trước giờ G (Pre-check)
-Gõ lệnh sau trên terminal để chắc chắn Nginx và Backend đã thông nhau:
-```bash
-curl -I http://localhost && curl -s -o /dev/null -w "API Status: %{http_code}\n" http://localhost/api/products
-```
-* **Kết quả hợp lệ:** Trả về `HTTP/1.1 200 OK` và `API Status: 200`.
+### Bước 2: Bố trí sẵn 2 cửa sổ để chuyển `Alt + Tab` mượt
+* **Cửa sổ 1 — Trình duyệt (Chrome / Edge):** Mở sẵn 3 tab theo thứ tự:
+  * **Tab 1:** Slide Canva [Triển khai DuaLeoFood](https://www.canva.com/d/hHwL-4rZCvKI6zX) *(bấm nút **Thuyết trình / Present** toàn màn hình tại Slide 1)*.
+  * **Tab 2:** `http://localhost` *(trang chủ Web DuaLeoFood)*.
+  * **Tab 3:** `http://localhost/api/products` *(dữ liệu JSON trả về từ API)*.
+* **Cửa sổ 2 — Terminal Ubuntu:** Thu gọn hoặc để nguyên cửa sổ vừa gõ ở Bước 1, sẵn sàng bấm `Alt + Tab` sang là gõ lệnh được ngay.
 
-### Bước 3: Chuẩn bị sẵn các cửa sổ trình chiếu
-1. **Trình duyệt (Chrome / Edge):** Mở sẵn 2 tab:
-   * Tab 1: `http://localhost` (Giao diện người dùng Web Dưa Leo Food).
-   * Tab 2: `http://localhost/api/products` (Kiểm tra trả dữ liệu API).
-2. **Terminal Linux (Ubuntu WSL2):** Chia làm 2 ô (Split screen bằng phím tắt `Alt + Shift + D` trên Windows Terminal):
-   * Ô 1: Sẵn sàng gõ lệnh demo (`pm2 status`, `curl`, `backup.sh`).
-   * Ô 2: Mở sẵn xem log truy cập thời gian thực:
+---
+
+## PHẦN 2: KỊCH BẢN BẤM MỞ & LỜI NÓI CHI TIẾT (TỪ SLIDE 1 ĐẾN KẾT THÚC)
+
+### 1. SLIDE 1 — TRANG BÌA & CHÀO HỘI ĐỒNG (30 giây)
+* **[THAO TÁC BẤM]:** Đang đứng sẵn ở **Tab 1 (Slide 1 toàn màn hình)**.
+* **[LỜI NÓI]:**
+  > "Dạ em xin kính chào Thầy Cô trong Hội đồng. Hôm nay nhóm em xin trình bày báo cáo môn **Chuyên đề tốt nghiệp 2** với đề tài **Xây dựng, Triển khai và Quản trị hệ thống Web DuaLeoFood trên nền tảng Linux**.
+  >
+  > Thay vì chỉ làm giao diện web hoặc đẩy lên dịch vụ tự động có sẵn, trọng tâm của môn học là thiết kế được kiến trúc hệ thống rõ ràng và trực tiếp triển khai, quản trị vận hành hệ thống trên môi trường **Linux Ubuntu**. Sau đây em xin đi nhanh qua phần công nghệ, mô hình xử lý và chuyển sang mở Ubuntu demo thực tế ạ."
+
+---
+
+### 2. SLIDE 2 — CÔNG NGHỆ SỬ DỤNG (45 giây)
+* **[THAO TÁC BẤM]:** Bấm phím mũi tên phải `→` (hoặc Click chuột) sang **Slide 2**.
+* **[LỜI NÓI]:**
+  > "Về công nghệ sử dụng, hệ thống DuaLeoFood được chia làm 3 lớp chính:
+  > 1. **Lớp Client (Frontend):** Dùng **React 19**, **Vite 8** và **Tailwind CSS**, tích hợp chuẩn **PWA**, quản lý trạng thái bằng **Redux Toolkit**, **React Query** và **Socket.IO Client**.
+  > 2. **Lớp Backend:** Dùng **Node.js** và **Express 5**, xử lý xác thực bảo mật bằng **JWT**, **bcryptjs**, **Google OAuth**, tích hợp lưu ảnh **Cloudinary**, trợ lý **Gemini AI** và kết nối thời gian thực qua **Socket.IO Server**.
+  > 3. **Lớp Hạ tầng Linux & CSDL:** Toàn bộ hệ thống được triển khai trên **Ubuntu**, sử dụng **Nginx** làm Web Server và Reverse Proxy, **PM2 Cluster** quản lý tiến trình, tường lửa **UFW** và lưu trữ dữ liệu trên **MongoDB Atlas**."
+
+---
+
+### 3. SLIDE 3 — SƠ ĐỒ KIẾN TRÚC HỆ THỐNG (1 phút)
+* **[THAO TÁC BẤM]:** Bấm `→` sang **Slide 3**.
+* **[LỜI NÓI]:**
+  > "Đây là sơ đồ kiến trúc phân tầng của hệ thống. Mọi truy cập từ trình duyệt người dùng đi qua cổng `80` sẽ gặp **Nginx** đầu tiên. Tại đây Nginx tách làm 2 nhánh định tuyến:
+  > - Với các tài nguyên giao diện tĩnh (`/`), Nginx trả trực tiếp bộ build React SPA để đạt tốc độ tải nhanh nhất.
+  > - Với các yêu cầu dữ liệu (`/api`) hoặc kết nối thời gian thực (`/socket.io`), Nginx đóng vai trò **Reverse Proxy** chuyển tiếp ngầm vào Backend **PM2 Cluster** đang chạy ở cổng nội bộ `5000`.
+  >
+  > Thiết kế này giúp ẩn hoàn toàn cổng Backend phía sau Nginx, kết hợp tường lửa **UFW** chỉ mở các cổng chuẩn `22, 80, 443` và giao tiếp bảo mật **TLS** tới MongoDB Atlas."
+
+---
+
+### 4. SLIDE 4 — MÔ HÌNH XỬ LÝ REST API & REALTIME SOCKET.IO (1 phút)
+* **[THAO TÁC BẤM]:** Bấm `→` sang **Slide 4**.
+* **[LỜI NÓI]:**
+  > "Về mô hình xử lý bên trong, một nghiệp vụ của người dùng đi theo 3 bước trên màn hình:
+  > - **Bước 01 (REST API & Bảo mật):** Request từ Nginx đi vào Express Router, qua tầng **Middleware** để kiểm tra chữ ký **JWT** và phân quyền rõ 3 vai trò `User`, `Staff` và `Admin`.
+  > - **Bước 02 (Nghiệp vụ & CSDL):** Tầng Controller thực hiện logic đặt món, tính tiền, cập nhật tồn kho, đồng thời đọc ghi dữ liệu xuống **MongoDB Atlas**, xử lý ảnh qua Cloudinary và gợi ý món với Gemini AI.
+  > - **Bước 03 (Realtime Socket.IO):** Song song với REST API, kết nối WebSocket được Nginx nâng cấp giao thức (`Upgrade`), giúp cập nhật trạng thái đơn hàng và Live Chat tức thì giữa **Khách hàng – Thu ngân – Bếp** mà không cần tải lại trang."
+
+---
+
+### 5. SLIDE 5 — MÔ HÌNH VẬN HÀNH & CHUYỂN CẢNH DEMO UBUNTU (45 giây)
+* **[THAO TÁC BẤM]:** Bấm `→` sang **Slide 5**.
+* **[LỜI NÓI]:**
+  > "Trước khi mở Ubuntu thực tế, đây là mô hình vận hành và an toàn hệ thống mà nhóm thiết kế trên Linux:
+  > - **Nginx** làm cửa ngõ phục vụ web và giấu port `5000`.
+  > - **PM2** chạy đa nhân cân bằng tải và tự khởi động lại ngay nếu tiến trình gặp lỗi.
+  > - **UFW** khóa toàn bộ luồng truy cập lạ, chỉ mở đúng cổng cần thiết.
+  > - **Cronjob** kết hợp script tự động chạy `mongodump` nén thành file `.tar.gz` định kỳ và phục hồi nhanh bằng `mongorestore` khi có sự cố.
+  >
+  > Bây giờ em xin phép mở trực tiếp trình duyệt và **Ubuntu WSL2** để chạy kiểm tra và trình bày kết quả thực tế ạ."
+
+---
+
+### 6. PHẦN LIVE DEMO TRÊN TRÌNH DUYỆT & UBUNTU WSL2 (3 – 4 phút)
+
+#### A. Mở Web & Kiểm tra Reverse Proxy trên Trình duyệt (1 phút)
+* **[THAO TÁC BẤM]:**
+  1. Bấm `Esc` thoát toàn màn hình Slide (hoặc bấm `Ctrl + Tab` chuyển qua **Tab 2: `http://localhost`**).
+  2. Click chọn 1 món ăn, thêm vào giỏ, chuyển qua trang `/menu` hoặc `/cart` rồi bấm phím **`F5`** tải lại trang.
+  3. Bấm qua **Tab 3: `http://localhost/api/products`** để show dữ liệu JSON.
+* **[LỜI NÓI]:**
+  > "Thưa Thầy Cô, hiện website đang chạy thực tế trên cổng `80` do Nginx phục vụ. Khi em vào trang con và bấm F5 tải lại, trang vẫn hoạt động bình thường không bị lỗi 404 nhờ cấu hình `try_files` cho SPA. Còn ở tab kế bên, đường dẫn `/api/products` trả về đầy đủ JSON từ Backend thông qua Nginx Reverse Proxy."
+
+#### B. Kiểm tra Nginx & PM2 Cluster trên Ubuntu (1 phút)
+* **[THAO TÁC BẤM]:** Bấm `Alt + Tab` chuyển sang **Terminal Ubuntu**, gõ lần lượt từng lệnh ngắn:
+  1. Kiểm tra cú pháp Nginx:
      ```bash
-     tail -f /var/log/nginx/access.log
+     sudo nginx -t
      ```
-
----
-
-## 2. KỊCH BẢN CHI TIẾT (TỪNG PHÚT - THAO TÁC & LỜI NÓI)
-
-### PHẦN 1: MỞ ĐẦU & TỔNG QUAN KIẾN TRÚC HỆ THỐNG (1 Phút)
-
-* **[THAO TÁC TRÊN MÀN HÌNH]:** 
-  * Chiếu slide hoặc mở sơ đồ kiến trúc hệ thống 3 lớp trong file tài liệu.
-* **[LỜI THUYẾT TRÌNH]:**
-  > "Kính thưa Thầy Cô trong Hội đồng, hôm nay nhóm em xin trình bày kết quả triển khai và vận hành hệ thống Website Bán đồ ăn trực tuyến cho môn Chuyên đề tốt nghiệp 2.
-  >
-  > Thay vì chỉ triển khai đóng gói tự động trên các nền tảng PaaS, toàn bộ hệ thống của nhóm em được triển khai thực tế trên nền tảng **Hệ điều hành Linux (Ubuntu 26.04 LTS)** nhằm đáp ứng trọn vẹn yêu cầu về Quản trị hệ thống. 
-  > 
-  > Kiến trúc gồm 4 thành phần chính:
-  > 1. **Nginx 1.28.3:** Đóng vai trò Web Server phục vụ Frontend tĩnh (Vite React SPA) và Reverse Proxy chuyển tiếp request.
-  > 2. **Backend Node.js:** Được quản lý bởi **PM2 7.1.2** vận hành ở chế độ **Cluster Mode** trên 12 nhân CPU.
-  > 3. **Database:** Cơ sở dữ liệu đám mây MongoDB Atlas kết nối qua TLS.
-  > 4. **Hệ thống sao lưu tự động:** Sử dụng Bash Script kết hợp Cronjob định kỳ hàng ngày. Sau đây em xin phép đi vào phần Live Demo chi tiết từng phân hệ."
-
----
-
-### PHẦN 2: DEMO WEBSITE VÀ REVERSE PROXY NGINX (2 Phút)
-
-* **[THAO TÁC TRÊN MÀN HÌNH]:**
-  1. Chuyển sang trình duyệt tại địa chỉ `http://localhost`.
-  2. Bấm lướt menu, click vào chi tiết 1 món ăn, thêm vào giỏ hàng.
-  3. Bấm `F5` tải lại trang tại một đường link con (ví dụ: `http://localhost/cart` hoặc `/menu`).
-  4. Chuyển sang Tab `http://localhost/api/products` để hiển thị dữ liệu JSON.
-* **[LỜI THUYẾT TRÌNH]:**
-  > "Đầu tiên, hệ thống web đang chạy tại cổng 80 chuẩn HTTP thông qua Nginx Web Server.
-  >
-  > Khi em truy cập vào các đường dẫn con của ứng dụng Single Page Application và bấm F5 tải lại trang, trang web vẫn nạp bình thường và không hề bị lỗi 404. Điều này đạt được nhờ nhóm đã cấu hình chỉ thị `try_files $uri $uri/ /index.html;` trong file Virtual Host của Nginx.
-  >
-  > Đồng thời, toàn bộ các truy vấn dữ liệu bắt đầu bằng `/api/` không gọi trực tiếp cổng 5000 mà được Nginx làm **Reverse Proxy** chuyển tiếp an toàn vào Backend nội bộ. Điều này giúp giấu cổng thực tế của Backend, bảo vệ hệ thống trước các cuộc tấn công dò quét cổng."
-
----
-
-### PHẦN 3: DEMO QUẢN TRỊ TIẾN TRÌNH VỚI PM2 CLUSTER (2 Phút)
-
-* **[THAO TÁC TRÊN MÀN HÌNH]:**
-  1. Chuyển sang Terminal Linux, gõ lệnh:
+  2. Kiểm tra dịch vụ Nginx đang chạy:
+     ```bash
+     sudo systemctl status nginx
+     ```
+     *(Chỉ vào dòng xanh `active (running)`, bấm phím `q` để thoát)*
+  3. Xem bảng tiến trình Backend PM2:
      ```bash
      pm2 status
      ```
-  2. Gõ tiếp lệnh để mở giao diện giám sát thời gian thực:
-     ```bash
-     pm2 monit
-     ```
-* **[LỜI THUYẾT TRÌNH]:**
-  > "Tiếp theo là phần Quản trị Backend. Như Thầy Cô thấy trên màn hình bảng `pm2 status`, Backend không chạy dưới dạng một tiến trình đơn lẻ thông thường mà đang chạy ở chế độ **Cluster Mode** với **12 workers** tương ứng 12 nhân vCPU của máy chủ.
-  >
-  > Ưu điểm của mô hình này là:
-  > - Tự động cân bằng tải (Load Balancing) giữa các nhân CPU.
-  > - Cơ chế **Zero-Downtime**: Khi nhóm em cần cập nhật code (reload), PM2 sẽ khởi động lại từng worker nối tiếp nhau, đảm bảo người dùng không bị gián đoạn dịch vụ.
-  > - Tự động phục hồi (Auto-restart): Nếu một worker gặp lỗi crash hoặc tiêu thụ bộ nhớ vượt ngưỡng 500MB, PM2 sẽ tự động giải phóng và khởi chạy lại tiến trình đó ngay lập tức mà 11 worker còn lại vẫn phục vụ khách hàng bình thường."
-* **[THAO TÁC TRÊN MÀN HÌNH]:**
-  * Bấm phím `q` trên terminal để thoát khỏi `pm2 monit`.
+* **[LỜI NÓI]:**
+  > "Chuyển sang màn hình Ubuntu, đầu tiên `nginx -t` báo cấu hình hợp lệ và dịch vụ Nginx đang ở trạng thái `active (running)`.
+  > Tiếp theo với lệnh `pm2 status`, Thầy Cô có thể thấy Backend không chạy 1 tiến trình đơn lẻ mà chạy chế độ **Cluster Mode** với tất cả workers đều đang `online`, cột khởi động lại (`↺`) bằng `0`, chứng minh tiến trình chạy ổn định không bị crash."
 
----
-
-### PHẦN 4: DEMO CHỊU TẢI (STRESS TEST) & QUẢN TRỊ LOG (2 Phút)
-
-* **[THAO TÁC TRÊN MÀN HÌNH]:**
-  1. Trên Terminal, gõ lệnh gửi đồng thời 50 requests vào hệ thống:
+#### C. Kiểm tra Giám sát, Nhật ký Log & Tài nguyên Linux (1 phút)
+* **[THAO TÁC BẤM]:** Gõ lần lượt từng lệnh ngắn:
+  1. Gọi thử phản hồi Header qua terminal:
      ```bash
-     for i in {1..50}; do curl -s -o /dev/null -w "%{http_code} " http://localhost/api/products & done; wait; echo ""
+     curl -I http://localhost
      ```
-  2. Chờ 1-2 giây để terminal in ra một hàng 50 mã `200`.
-  3. Gõ lệnh kiểm tra lại trạng thái PM2:
-     ```bash
-     pm2 status
-     ```
-  4. Mở xem log truy cập Nginx:
+  2. Xem 10 dòng nhật ký truy cập mới nhất của Nginx:
      ```bash
      tail -n 10 /var/log/nginx/access.log
      ```
-* **[LỜI THUYẾT TRÌNH]:**
-  > "Bây giờ em sẽ thực hiện bài kiểm tra độ ổn định và chịu tải tức thời bằng cách phát sinh **50 request đồng thời** vào API lấy danh sách sản phẩm.
-  >
-  > Kết quả trả về: Toàn bộ 50 request đều phản hồi mã **HTTP 200 OK** thành công 100%.
-  >
-  > Khi kiểm tra lại bảng `pm2 status`, chỉ số khởi động lại ở cột `↺` vẫn duy trì bằng **0**, mức tiêu thụ RAM ổn định ở mức ~94MB mỗi tiến trình, không có hiện tượng rò rỉ bộ nhớ (Memory Leak).
-  >
-  > Đồng thời, file `access.log` của Nginx ghi nhận chi tiết thời gian, địa chỉ IP và mã trạng thái của các request vừa gửi, giúp quản trị viên có thể truy vết lưu lượng khi cần audit hệ thống."
-
----
-
-### PHẦN 5: DEMO BẢO MẬT TƯỜNG LỬA & SAO LƯU DỮ LIỆU (2 Phút)
-
-* **[THAO TÁC TRÊN MÀN HÌNH]:**
-  1. Kiểm tra trạng thái tường lửa:
+  3. Xem tài nguyên CPU/RAM trực tiếp:
      ```bash
-     sudo ufw status verbose
+     htop
      ```
-  2. Chạy thử nghiệm sao lưu CSDL ngay tại chỗ:
+     *(Cho xem 3 giây rồi bấm phím `q` để thoát)*
+* **[LỜI NÓI]:**
+  > "Kiểm tra nhanh bằng `curl` trả về mã `200 OK`. Trong file `access.log`, Nginx ghi nhận đầy đủ các lượt truy cập vừa rồi để quản trị viên theo dõi. Còn trên `htop`, mức tiêu thụ CPU và RAM của hệ thống Ubuntu rất nhẹ và ổn định."
+
+#### D. Kiểm tra Tường lửa UFW & Sao lưu / Lập lịch Cronjob (1 phút)
+* **[THAO TÁC BẤM]:** Gõ lần lượt từng lệnh ngắn:
+  1. Xem trạng thái tường lửa:
+     ```bash
+     sudo ufw status
+     ```
+  2. Chạy thử script sao lưu CSDL ngay tại chỗ:
      ```bash
      bash deployment/backup.sh
      ```
-  3. Liệt kê file sao lưu vừa tạo:
+  3. Mở xem file nén vừa tạo ra:
      ```bash
      ls -lh backups/
      ```
-  4. Mở xem lịch sao lưu tự động Cronjob:
+  4. Xem lịch tự động hóa Cronjob:
      ```bash
      crontab -l
      ```
-* **[LỜI THUYẾT TRÌNH]:**
-  > "Về khía cạnh An toàn và Phục hồi dữ liệu:
-  > 
-  > 1. **Về an ninh:** Tường lửa **UFW** trên Linux đang ở trạng thái kích hoạt (`active`). Mặc định từ chối toàn bộ kết nối đi vào (`Default: deny incoming`), chỉ mở đúng 3 cổng được kiểm soát: Cổng 22 cho SSH, Cổng 80 cho HTTP và Cổng 443 cho HTTPS.
-  >
-  > 2. **Về sao lưu tự động:** Nhóm em đã xây dựng script tự động hóa `backup.sh`. Khi em vừa thực thi lệnh, script đã kết nối MongoDB Atlas bằng công cụ `mongodump`, xuất toàn bộ CSDL và nén thành file `tar.gz` dung lượng chỉ **28KB** trong vòng 3 giây. Script này cũng tích hợp cơ chế tự động dọn dẹp các bản sao lưu cũ quá 7 ngày để tối ưu dung lượng đĩa cứng.
-  >
-  > 3. **Về lập lịch:** Qua lệnh `crontab -l`, hệ thống được cấu hình tự động chạy bản backup này vào lúc **02:00 sáng mỗi ngày** và ghi log đầy đủ, đảm bảo mục tiêu RPO (Recovery Point Objective) an toàn dữ liệu trong vòng 24h.
-  >
-  > Khi xảy ra sự cố thảm họa, nhóm có sẵn script `restore.sh` cho phép giải nén và nạp lại toàn bộ CSDL bằng lệnh `mongorestore` chỉ trong vài giây."
+* **[LỜI NÓI]:**
+  > "Cuối cùng về phần bảo mật và an toàn dữ liệu:
+  > - Tường lửa `ufw` đang `active`, chỉ cho phép 3 cổng `22, 80, 443`.
+  > - Khi em chạy script `backup.sh`, công cụ `mongodump` kết nối xuống CSDL và đóng gói ra file nén `.tar.gz` trong thư mục `backups/` chỉ mất vài giây, đồng thời tự động dọn các bản cũ quá 7 ngày.
+  > - Lệnh `crontab -l` cho thấy tác vụ này được đặt lịch tự động chạy vào `02:00` sáng hàng ngày; khi cần phục hồi thảm họa chỉ việc gọi script `restore.sh` để nạp lại dữ liệu."
 
 ---
 
-### PHẦN 6: KẾT LUẬN & SẴN SÀNG HỎI ĐÁP (1 Phút)
-
-* **[THAO TÁC TRÊN MÀN HÌNH]:**
-  * Dừng màn hình ở terminal hiển thị `pm2 status` hoặc trang chủ website.
-* **[LỜI THUYẾT TRÌNH]:**
-  > "Dạ thưa Thầy Cô, phần trình bày của nhóm em đã chứng minh hệ thống hoạt động ổn định, đạt đầy đủ 5 tiêu chí về Kiến trúc, Cấu hình môi trường, Triển khai thực tế trên Linux, Giám sát vận hành và Sao lưu phục hồi thảm họa.
-  > 
-  > Em xin chân thành cảm ơn Thầy Cô đã lắng nghe và nhóm em rất mong nhận được những câu hỏi góp ý từ Hội đồng ạ!"
+### 7. SLIDE 6 — TỔNG KẾT & CẢM ƠN HỘI ĐỒNG (30 giây)
+* **[THAO TÁC BẤM]:** Bấm `Alt + Tab` về lại **Trình duyệt (Tab 1: Slide Canva)** $\rightarrow$ Chuyển sang **Slide 6** (bấm nút **Thuyết trình** lại nếu vừa thoát).
+* **[LỜI NÓI]:**
+  > "Dạ thưa Thầy Cô, qua phần trình bày từ kiến trúc, công nghệ đến vận hành trực tiếp trên Ubuntu vừa rồi, nhóm em đã hoàn thiện hệ thống đáp ứng đầy đủ các tiêu chí về **Kiến trúc chuẩn Linux – Vận hành đa nhân ổn định – Giám sát & Sao lưu tự động**.
+  >
+  > Nhóm em xin chân thành cảm ơn Thầy Cô đã lắng nghe và rất mong nhận được góp ý cùng các câu hỏi phản biện từ Hội đồng ạ!"
 
 ---
 
-## 3. CÂU HỎI THƯỜNG GẶP CỦA HỘI ĐỒNG & CÁCH TRẢ LỜI TỰ TIN
+## PHẦN 3: CÂU HỎI PHẢN BIỆN THƯỜNG GẶP & CÁCH TRẢ LỜI NHANH
 
-| Câu hỏi của Giảng viên | Bản chất câu hỏi | Câu trả lời chuẩn xác |
-| :--- | :--- | :--- |
-| **1. Tại sao dùng WSL2 mà không thuê VPS thật?** | Kiểm tra hiểu biết về ảo hóa & tính tương đương. | *"Dạ thưa Thầy, WSL2 sử dụng nhân Linux thật (Real Linux Kernel) chạy trên Hyper-V của Microsoft, có đầy đủ systemd, Nginx, UFW và PM2 tương đương 100% với một máy chủ VPS Ubuntu. Nhóm dùng WSL2 để chủ động môi trường thực hành nội bộ mà không phát sinh chi phí duy trì hàng tháng."* |
-| **2. Nếu máy chủ bị cúp điện hoặc khởi động lại thì PM2 có tự chạy lại không?** | Kiểm tra kỹ năng Startup script của PM2. | *"Dạ có. Nhóm đã cấu hình lệnh `pm2 startup` để đăng ký service với systemd của Ubuntu và chạy `pm2 save` để lưu snapshot tiến trình. Khi máy chủ khởi động lại, systemd sẽ tự động phục hồi toàn bộ 12 workers của Backend."* |
-| **3. Nginx Reverse Proxy có ưu điểm gì so với việc mở trực tiếp cổng 5000 cho Client gọi?** | Kiểm tra kiến thức mạng & bảo mật. | *"Dạ thứ nhất là về bảo mật: Không làm lộ cổng nội bộ của ứng dụng ra Internet. Thứ hai là hiệu năng: Nginx xử lý các kết nối tĩnh, nén Gzip và đệm request nhanh hơn rất nhiều so với Node.js. Thứ ba là dễ dàng mở rộng cấu hình SSL HTTPS tập trung tại Nginx."* |
-| **4. Nếu hacker tấn công làm sập 1 worker trong PM2 thì website có bị ngưng hoạt động không?** | Kiểm tra hiểu biết về Cluster Mode & High Availability. | *"Dạ không. Nhóm cấu hình 12 workers độc lập. Khi 1 worker gặp lỗi ngoại lệ (uncaught exception) và dừng lại, PM2 sẽ kích hoạt cơ chế autorestart trong vài mili-giây, trong khi 11 workers còn lại vẫn tiếp tục phục vụ các kết nối của người dùng mà không gây gián đoạn."* |
+| Câu hỏi từ Thầy/Cô | Cách trả lời ngắn gọn, đúng trọng tâm |
+| :--- | :--- |
+| **1. Tại sao dùng WSL2 Ubuntu mà không thuê VPS ngoài?** | *"Dạ thưa Thầy, WSL2 chạy nhân Linux thật với đầy đủ systemd, Nginx, PM2 và UFW tương đương 100% một VPS Ubuntu thực thụ, giúp nhóm chủ động thực hành và demo ổn định không phụ thuộc mạng hay chi phí thuê máy chủ."* |
+| **2. Vì sao đặt Nginx đứng trước Backend cổng 5000?** | *"Dạ có 3 lý do: ẩn cổng 5000 để tăng bảo mật, Nginx trả file tĩnh React và nén Gzip nhanh hơn Node.js, và dễ nâng cấp giao thức WebSocket cho Socket.IO cũng như cấu hình SSL tập trung."* |
+| **3. Nếu 1 worker trong PM2 bị lỗi sập thì web có chết không?** | *"Dạ không ạ. PM2 chạy Cluster Mode nhiều workers độc lập. Khi 1 worker gặp lỗi và tự khởi động lại trong tích tắc thì các worker còn lại vẫn phục vụ người dùng bình thường."* |
+| **4. Nếu lỡ xóa mất dữ liệu trong MongoDB thì khôi phục sao?** | *"Dạ nhóm đã có sẵn file nén `.tar.gz` tạo định kỳ lúc 2h sáng qua Cronjob, chỉ cần chạy `bash deployment/restore.sh <tên-file>` để giải nén và gọi `mongorestore` phục hồi lại toàn bộ dữ liệu."* |
