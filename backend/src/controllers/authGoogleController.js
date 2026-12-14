@@ -3,7 +3,14 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 
-const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+// Client ID Google OAuth (công khai). Làm sạch biến môi trường, fallback về ID mặc định.
+const DEFAULT_GOOGLE_CLIENT_ID = '324631093343-ludn23fp9ubehia1tnq5gabqtpv0dppa.apps.googleusercontent.com';
+const envGoogleClientId = (process.env.GOOGLE_CLIENT_ID || '').trim().replace(/^['"]|['"]$/g, '').trim();
+const GOOGLE_CLIENT_ID = /^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(envGoogleClientId)
+    ? envGoogleClientId
+    : DEFAULT_GOOGLE_CLIENT_ID;
+
+const client = new OAuth2Client(GOOGLE_CLIENT_ID);
 
 exports.googleLogin = async (req, res) => {
     try {
@@ -12,7 +19,7 @@ exports.googleLogin = async (req, res) => {
         // Xác thực token với Google
         const ticket = await client.verifyIdToken({
             idToken: token,
-            audience: process.env.GOOGLE_CLIENT_ID,
+            audience: GOOGLE_CLIENT_ID,
         });
 
         const payload = ticket.getPayload();

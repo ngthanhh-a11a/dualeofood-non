@@ -10,6 +10,14 @@ import { GoogleOAuthProvider } from '@react-oauth/google' // Import Google OAuth
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 
+// Client ID Google OAuth (công khai, không phải bí mật). Biến môi trường được làm sạch
+// (bỏ dấu cách / dấu nháy thừa); nếu sai định dạng thì dùng ID mặc định đã kiểm tra.
+const DEFAULT_GOOGLE_CLIENT_ID = '324631093343-ludn23fp9ubehia1tnq5gabqtpv0dppa.apps.googleusercontent.com'
+const envGoogleClientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim().replace(/^['"]|['"]$/g, '').trim()
+const GOOGLE_CLIENT_ID = /^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(envGoogleClientId)
+  ? envGoogleClientId
+  : DEFAULT_GOOGLE_CLIENT_ID
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -23,7 +31,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <Provider store={store}>
       <QueryClientProvider client={queryClient}>
-        <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID || "YOUR_GOOGLE_CLIENT_ID"}>
+        <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
           <SocketProvider>
             <BrowserRouter>
               <App />
