@@ -1,0 +1,314 @@
+==============================================================
+  HƯỚNG DẪN CÀI ĐẶT VÀ CHẠY DỰ ÁN DUALEOFOOD
+  (Website đặt món ăn trực tuyến - React + Node.js + MongoDB)
+==============================================================
+
+MỤC LỤC
+  1. Yêu cầu cài đặt trước
+  2. Lấy mã nguồn
+  3. Cài đặt và chạy Backend
+  4. Tạo tài khoản Admin / Staff mẫu
+  5. Cài đặt và chạy Frontend
+  6. Kiểm tra hệ thống đã chạy
+  7. Các dịch vụ bên ngoài (tùy chọn)
+  8. Triển khai trên Ubuntu / WSL2 (Nginx + PM2)
+  9. Sao lưu và phục hồi dữ liệu
+ 10. Xử lý lỗi thường gặp
+
+
+--------------------------------------------------------------
+1. YÊU CẦU CÀI ĐẶT TRƯỚC
+--------------------------------------------------------------
+  - Node.js phiên bản 18 trở lên (khuyến nghị 20 LTS)
+        Kiểm tra:  node -v
+  - npm (đi kèm Node.js)
+        Kiểm tra:  npm -v
+  - MongoDB, chọn MỘT trong hai cách:
+        a) Cài MongoDB Community trên máy (cổng 27017), hoặc
+        b) Dùng MongoDB Atlas (miễn phí, trên mạng)
+  - Git (nếu lấy mã nguồn bằng git clone)
+  - Trình duyệt Chrome / Edge / Firefox bản mới
+
+
+--------------------------------------------------------------
+2. LẤY MÃ NGUỒN
+--------------------------------------------------------------
+  Cách 1: git clone <đường-dẫn-repo>
+  Cách 2: giải nén file .zip của dự án.
+
+  Cấu trúc thư mục chính:
+        backend/      Máy chủ API (Node.js + Express + Socket.IO)
+        frontend/     Giao diện (React + Vite)
+        deployment/   Cấu hình Nginx, PM2, script sao lưu
+        docs/         Tài liệu báo cáo
+
+
+--------------------------------------------------------------
+3. CÀI ĐẶT VÀ CHẠY BACKEND
+--------------------------------------------------------------
+  Bước 3.1  Mở terminal, vào thư mục backend:
+        cd backend
+
+  Bước 3.2  Cài thư viện:
+        npm install
+
+  Bước 3.3  Tạo file  backend/.env  (tên file chính xác là ".env",
+            không có đuôi .txt) với nội dung mẫu sau:
+
+        # ---- BẮT BUỘC ----
+        MONGO_URI=mongodb://127.0.0.1:27017/bandoan
+        JWT_SECRET=thay_bang_chuoi_bi_mat_that_dai_va_kho_doan
+        PORT=5000
+        NODE_ENV=development
+
+        # ---- Upload ảnh/video (cần để thêm món, banner, avatar...) ----
+        CLOUDINARY_CLOUD_NAME=
+        CLOUDINARY_API_KEY=
+        CLOUDINARY_API_SECRET=
+
+        # ---- Gửi email OTP (cần để đăng ký bằng email) ----
+        BREVO_API_KEY=
+        EMAIL_FROM=email_da_xac_thuc_tren_brevo@example.com
+
+        # ---- Đăng nhập Google ----
+        GOOGLE_CLIENT_ID=
+
+        # ---- Chatbot AI ----
+        GEMINI_API_KEY=
+
+        Ghi chú:
+        - Dùng MongoDB Atlas thì MONGO_URI có dạng:
+          mongodb+srv://<user>:<mật-khẩu>@<cluster>.mongodb.net/bandoan
+        - Các mục để trống vẫn chạy được server, nhưng tính năng
+          tương ứng sẽ không hoạt động (xem mục 7).
+        - KHÔNG đưa file .env lên GitHub hay gửi cho người khác.
+
+  Bước 3.4  Chạy server:
+        Chế độ phát triển (tự khởi động lại khi sửa code):
+              npm run dev
+        Chế độ thường:
+              npm start
+
+  Thành công khi terminal hiện:
+        MongoDB Connected: ...
+        Server đang chạy trên cổng 5000
+  và mở  http://localhost:5000  thấy dòng:
+        "API Hệ thống Bán đồ ăn đang hoạt động!"
+
+
+--------------------------------------------------------------
+4. TẠO TÀI KHOẢN ADMIN / STAFF MẪU
+--------------------------------------------------------------
+  Trong thư mục backend (đã có file .env), chạy:
+
+        node createAdmin.js
+        node createStaff.js
+
+  Tài khoản được tạo:
+        Admin :  boss@dualeofood.com   /  Admin@123
+        Staff :  staff@dualeofood.com  /  Staff@123
+
+  LƯU Ý: đây chỉ là tài khoản để thử. Hãy đổi mật khẩu nếu đưa
+  hệ thống lên môi trường thật.
+
+
+--------------------------------------------------------------
+5. CÀI ĐẶT VÀ CHẠY FRONTEND
+--------------------------------------------------------------
+  Mở thêm MỘT terminal mới (giữ nguyên terminal backend đang chạy).
+
+  Bước 5.1  Vào thư mục frontend:
+        cd frontend
+
+  Bước 5.2  Cài thư viện:
+        npm install
+
+  Bước 5.3  Tạo file  frontend/.env  với nội dung:
+
+        VITE_API_URL=http://localhost:5000
+        VITE_GOOGLE_CLIENT_ID=xxxxxxxx.apps.googleusercontent.com
+
+        (Chưa dùng đăng nhập Google thì để chuỗi bất kỳ hoặc bỏ trống
+         dòng thứ hai; nút Google sẽ không đăng nhập được.)
+
+  Bước 5.4  Chạy giao diện:
+        npm run dev
+
+  Mở trình duyệt:  http://localhost:5173
+
+  Các lệnh khác của frontend:
+        npm run build     Build bản production vào thư mục dist/
+        npm run preview   Chạy thử bản build
+        npm run lint      Kiểm tra lỗi cú pháp
+
+
+--------------------------------------------------------------
+6. KIỂM TRA HỆ THỐNG ĐÃ CHẠY
+--------------------------------------------------------------
+  1) Mở http://localhost:5173 thấy trang chủ.
+  2) Bấm Đăng nhập, dùng tài khoản admin ở mục 4.
+  3) Vào trang quản trị:  http://localhost:5173/admin
+  4) Tạo dữ liệu theo thứ tự:
+        - Danh mục  (Admin > Danh mục)
+        - Món ăn    (Admin > Món ăn)     [cần cấu hình Cloudinary để up ảnh]
+        - Cài đặt   (Admin > Cài đặt): nhập vị trí quán và bảng cước ship
+        - Mã giảm giá (tùy chọn)
+  5) Đăng xuất, đăng ký tài khoản khách, thử đặt hàng.
+     Trang nhân viên:  http://localhost:5173/staff
+
+
+--------------------------------------------------------------
+7. CÁC DỊCH VỤ BÊN NGOÀI (TÙY CHỌN)
+--------------------------------------------------------------
+  Tính năng               Cần                  Nếu không cấu hình
+  ----------------------  -------------------  ------------------------
+  Upload ảnh/video        Cloudinary           Không thêm được ảnh món,
+                          (cloudinary.com)     banner, avatar, bài viết
+  Email OTP đăng ký       Brevo (brevo.com)    Không đăng ký được bằng
+                          + email người gửi    email (xem mục 10)
+                          đã xác thực
+  Đăng nhập Google        Google Cloud Console Nút Google không dùng được
+                          > OAuth Client ID
+                          (thêm http://localhost:5173 vào "Authorized
+                          JavaScript origins")
+  Chatbot AI              Google AI Studio     Bot trả lời câu xin lỗi
+                          (Gemini API key)     cố định
+  Bản đồ, tính ship       Không cần key        (dùng OpenStreetMap/OSRM,
+                                               cần có Internet)
+
+  Mã QR thanh toán dùng dịch vụ VietQR (ảnh tạo qua Internet).
+  Số tài khoản nhận tiền đang được viết cứng trong file
+  frontend/src/pages/checkout/Checkout.jsx - hãy đổi thành tài khoản
+  của bạn trước khi sử dụng thật.
+
+
+--------------------------------------------------------------
+8. TRIỂN KHAI TRÊN UBUNTU / WSL2 (NGINX + PM2)
+--------------------------------------------------------------
+  Áp dụng khi muốn chạy giống môi trường thật / khi demo bảo vệ.
+
+  Bước 8.1  Cài môi trường (chạy trong terminal Ubuntu):
+        cd /mnt/c/Users/ADMIN/Desktop/test-bandoan
+        bash deployment/setup-wsl.sh
+     (Script cài Nginx, Node.js 20, PM2, mongo-tools và nạp cấu hình Nginx.)
+
+  Bước 8.2  Cài thư viện và build:
+        cd backend  && npm install && cd ..
+        cd frontend && npm install && npm run build && cd ..
+     Tạo file backend/.env như mục 3 (đặt NODE_ENV=production).
+
+  Bước 8.3  Chạy backend bằng PM2:
+        pm2 start deployment/ecosystem.config.js
+        pm2 save
+        pm2 status          (các tiến trình phải ở trạng thái "online")
+
+  Bước 8.4  Bật Nginx:
+        sudo nginx -t
+        sudo systemctl start nginx
+
+  Bước 8.5  Kiểm tra:
+        curl -I http://localhost                 -> HTTP/1.1 200 OK
+        curl -I http://localhost/api/products    -> HTTP/1.1 200 OK
+     Mở trình duyệt:  http://localhost
+
+  LƯU Ý QUAN TRỌNG:
+  - Các file deployment/nginx.conf, deployment/ecosystem.config.js và
+    các file .sh đang dùng đường dẫn
+        /mnt/c/Users/ADMIN/Desktop/test-bandoan/...
+    Nếu để dự án ở thư mục khác hoặc máy khác, PHẢI sửa lại đường dẫn.
+  - Số tiến trình backend chỉnh ở "instances" trong ecosystem.config.js.
+  - Khi chạy nhiều tiến trình, chat realtime và chatbot AI có thể
+    chập chờn do chưa có Redis dùng chung (xem README.md, mục 11).
+
+  Dừng hệ thống:
+        pm2 stop all
+        sudo systemctl stop nginx
+
+
+--------------------------------------------------------------
+9. SAO LƯU VÀ PHỤC HỒI DỮ LIỆU
+--------------------------------------------------------------
+  Yêu cầu: đã cài mongo-tools (mongodump, mongorestore).
+
+  Sao lưu:
+        bash deployment/backup.sh
+     -> tạo file backups/backup_YYYYMMDD_HHMMSS.tar.gz
+        (tự xóa bản sao lưu cũ hơn 7 ngày)
+
+  Sao lưu tự động mỗi ngày lúc 02:00:
+        crontab -e
+     rồi thêm dòng (sửa lại đường dẫn cho đúng):
+        0 2 * * * bash /mnt/c/Users/ADMIN/Desktop/test-bandoan/deployment/backup.sh
+
+  Phục hồi:
+        bash deployment/restore.sh backups/backup_YYYYMMDD_HHMMSS.tar.gz
+     CẢNH BÁO: lệnh này XÓA dữ liệu hiện có (mongorestore --drop) rồi
+     thay bằng dữ liệu trong bản sao lưu. Hãy sao lưu trước khi phục hồi.
+
+  Cả hai script đọc MONGO_URI từ backend/.env; nếu không có sẽ dùng
+  mongodb://127.0.0.1:27017/bandoan.
+
+
+--------------------------------------------------------------
+10. XỬ LÝ LỖI THƯỜNG GẶP
+--------------------------------------------------------------
+  [1] "Error connecting to MongoDB" - server tự thoát
+      - MongoDB chưa chạy hoặc MONGO_URI sai.
+      - Atlas: thêm địa chỉ IP của bạn vào Network Access và kiểm tra
+        user/mật khẩu (ký tự đặc biệt trong mật khẩu phải mã hóa URL).
+
+  [2] "Port 5000 already in use"
+      - Đổi PORT trong backend/.env và VITE_API_URL trong frontend/.env
+        cho khớp, rồi khởi động lại cả hai.
+
+  [3] Frontend báo "Network Error" / không tải được món
+      - Backend chưa chạy, hoặc VITE_API_URL sai.
+      - Sau khi sửa file .env của frontend phải DỪNG và chạy lại
+        "npm run dev" thì mới có hiệu lực.
+
+  [4] Đăng ký không nhận được email OTP
+      - Chưa cấu hình BREVO_API_KEY / EMAIL_FROM, hoặc email người gửi
+        chưa được xác thực trên Brevo. Kiểm tra cả thư mục Spam.
+      - Cách tạm để thử: dùng tài khoản đã tạo ở mục 4, hoặc đăng nhập
+        bằng Google.
+
+  [5] Thêm món / đổi avatar báo lỗi upload
+      - Chưa điền 3 biến CLOUDINARY_* hoặc điền sai.
+
+  [6] Đăng nhập Google lỗi
+      - GOOGLE_CLIENT_ID (backend) và VITE_GOOGLE_CLIENT_ID (frontend)
+        phải là CÙNG một Client ID.
+      - Phải thêm địa chỉ web đang dùng (vd http://localhost:5173) vào
+        "Authorized JavaScript origins" trong Google Cloud Console.
+
+  [7] Đặt hàng báo "Vui lòng chọn vị trí trên bản đồ hoặc bật GPS"
+      - Bắt buộc phải có tọa độ giao hàng. Cho phép trình duyệt truy cập
+        vị trí, hoặc bấm chọn điểm trên bản đồ ở trang thanh toán.
+
+  [8] Chat AI luôn trả lời "nhân viên đang bận"
+      - Chưa điền GEMINI_API_KEY.
+
+  [9] Vào /admin bị đưa về trang chủ
+      - Tài khoản chưa có quyền admin. Đăng nhập bằng tài khoản ở mục 4.
+
+ [10] Lệnh "npm install" báo lỗi phiên bản
+      - Cập nhật Node.js lên bản 18 trở lên (khuyến nghị 20 LTS).
+
+ [11] Trên Ubuntu/WSL2: Nginx báo 502 Bad Gateway
+      - Backend chưa chạy: kiểm tra "pm2 status" và "pm2 logs".
+
+ [12] Script .sh báo lỗi "\r: command not found"
+      - File bị đổi xuống dòng kiểu Windows. Chạy:
+            sed -i 's/\r$//' deployment/*.sh
+
+
+--------------------------------------------------------------
+TÀI LIỆU THAM KHẢO TRONG DỰ ÁN
+--------------------------------------------------------------
+  README.md                               Tổng quan, API, phân quyền
+  frontend/README.md                      Chi tiết giao diện
+  frontend/ARCHITECTURE.md                Kiến trúc frontend
+  docs/BAO_CAO_DO_AN.md                   Hỗ trợ viết báo cáo
+  KICH_BAN_THUYET_TRINH_DEMO_CDTN2.md     Lệnh vận hành khi demo
+
+==============================================================

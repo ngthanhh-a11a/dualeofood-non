@@ -100,9 +100,15 @@ Hệ thống được chia làm 3 phân hệ chính với hệ thống kiểm so
 | `/blog`, `/blog/:slug` | **Tin tức & Blog** | Bài viết ẩm thực, cẩm nang ăn uống |
 | `/checkout` | **Thanh toán** *(Cần đăng nhập)* | Nhập địa chỉ nhận món, áp mã coupon, chọn hình thức thanh toán |
 | `/my-orders` | **Đơn hàng của tôi** *(Cần đăng nhập)* | Theo dõi tiến độ đơn hàng thời gian thực, xem lịch sử đặt |
-| `/profile` | **Thông tin cá nhân** *(Cần đăng nhập)* | Xem và cập nhật họ tên, avatar, số điện thoại |
-| `/my-addresses` | **Sổ địa chỉ** *(Cần đăng nhập)* | Lưu trữ nhiều địa chỉ giao hàng tiện lợi |
-| `/wallet` | **Ví thưởng** *(Cần đăng nhập)* | Quản lý số dư, điểm tích lũy thành viên |
+| `/profile` | **Thông tin cá nhân** *(Cần đăng nhập)* | Cập nhật họ tên, avatar, đổi mật khẩu; tab bài viết và story của tôi, lối tắt |
+| `/my-addresses` | **Sổ địa chỉ** *(Cần đăng nhập)* | Lưu nhiều địa chỉ giao hàng kèm tọa độ, chọn địa chỉ mặc định |
+| `/wallet` | **Ví voucher** *(Cần đăng nhập)* | Mã giảm giá đã lưu: dùng được / đã dùng / hết hạn |
+| `/my-reviews` | **Đánh giá của tôi** *(Cần đăng nhập)* | Đánh giá món và bình luận bài viết đã gửi |
+| `/notifications` | **Thông báo** *(Cần đăng nhập)* | Danh sách thông báo thời gian thực |
+| `/order-success` | **Đặt hàng thành công** *(Cần đăng nhập)* | Xác nhận đơn, hiệu ứng pháo giấy |
+| `/about`, `/contact` | **Giới thiệu, Liên hệ** | Thông tin quán, form liên hệ, FAQ |
+| `/privacy-policy`, `/terms-of-service`, `/return-policy`, `/shopping-guide` | **Chính sách** | Chính sách và hướng dẫn mua hàng |
+| `/reset-password/:token` | **Đặt lại mật khẩu** | Trang khôi phục mật khẩu |
 | **Bong bóng Chat** | **Live Chat** | Trò chuyện trực tiếp với nhân viên hỗ trợ góc màn hình |
 
 ---
@@ -111,21 +117,24 @@ Hệ thống được chia làm 3 phân hệ chính với hệ thống kiểm so
 Truy cập qua tiền tố `/staff`:
 * **`/staff` (Đơn hàng):** Theo dõi danh sách đơn đặt, cập nhật trạng thái đơn (chế biến, giao hàng).
 * **`/staff/live-chat` & `/staff/messages`:** Trực tiếp tiếp nhận và trả lời thắc mắc của khách hàng qua khung chat.
-* **`/staff/banners` & `/staff/articles`:** Cập nhật tin tức khuyến mãi và hình ảnh banner.
+* **`/staff/banners` & `/staff/articles`:** Tạo banner và bài viết (nội dung của nhân viên chờ admin duyệt).
 
 ---
 
 ### 3. Phân hệ Quản trị viên (Admin) - Quyền: `admin`
 Truy cập qua tiền tố `/admin`:
 * **`/admin` (Dashboard):** Biểu đồ doanh thu ngày/tháng/năm, thống kê số lượng đơn hàng, món ăn bán chạy nhất.
-* **`/admin/products`:** Thêm, sửa, xóa món ăn, bật/tắt trạng thái còn hàng/hết hàng.
+* **`/admin/products`:** Thêm, sửa, xóa, ghim món ăn; cấu hình size và topping.
+* **`/admin/upsell`:** Chọn món gợi ý mua kèm cho từng món.
 * **`/admin/categories`:** Quản lý danh mục món ăn (Đồ ăn nhanh, Nước uống, Tráng miệng,...).
 * **`/admin/coupons`:** Quản lý mã giảm giá, thiết lập % giảm, giá trị đơn tối thiểu và hạn dùng.
-* **`/admin/orders`:** Quản lý toàn diện đơn hàng, in hóa đơn xuất ra file PDF và xuất báo cáo file Excel.
-* **`/admin/users`:** Quản lý danh sách tài khoản, phân quyền Role (User, Staff, Admin), khóa/mở tài khoản.
+* **`/admin/orders`:** Quản lý toàn diện đơn hàng, in hóa đơn (cửa sổ in của trình duyệt, có thể lưu thành PDF), xác nhận thanh toán QR. Báo cáo Excel/PDF nằm ở Dashboard.
+* **`/admin/users`:** Quản lý danh sách tài khoản, phân quyền Role (customer, staff, admin), xóa tài khoản, xem thống kê đăng ký mới.
 * **`/admin/broadcast`:** Gửi thông báo toàn hệ thống đến người dùng.
-* **`/admin/reviews`:** Quản lý và duyệt đánh giá, phản hồi của khách hàng.
-* **`/admin/settings`:** Cài đặt thông tin cửa hàng, thời gian mở cửa, cấu hình hệ thống.
+* **`/admin/reviews`:** Ẩn/hiện và ghim đánh giá của khách hàng.
+* **`/admin/messages` & `/admin/live-chat`:** Tin nhắn liên hệ và chat trực tiếp (có chatbot AI hỗ trợ).
+* **`/admin/banners` & `/admin/articles`:** Banner (ảnh/video), bài viết, duyệt nội dung khách gửi.
+* **`/admin/settings`:** Thông tin cửa hàng, vị trí quán, bảng cước vận chuyển, tự động xóa đơn cũ.
 
 ---
 
@@ -145,13 +154,12 @@ frontend/
 │   ├── layouts/            # Layout bọc (AdminLayout, StaffLayout, PrivateRoute,...)
 │   ├── pages/              
 │   │   ├── admin/          # Các trang quản trị của Admin
-│   │   ├── auth/           # Trang xác thực và quên mật khẩu
 │   │   ├── checkout/       # Thanh toán và thông báo đặt hàng thành công
 │   │   ├── public/         # Các trang dành cho khách vãng lai
 │   │   ├── staff/          # Các trang xử lý của Nhân viên
 │   │   └── user/           # Các trang thông tin cá nhân khách hàng
 │   ├── redux/              # Store Redux Toolkit & các Slices (cartSlice, uiSlice,...)
-│   ├── utils/              # Tiện ích bổ trợ (axiosConfig.js, formatCurrency, getImageUrl,...)
+│   ├── utils/              # Tiện ích bổ trợ (axiosConfig.js: Axios + getImageUrl; geolocation.js: GPS, OSRM, cước ship; usePWA.js)
 │   ├── App.jsx             # Cấu hình Router tổng và bảo vệ phân quyền
 │   ├── main.jsx            # Điểm khởi chạy ứng dụng
 │   └── index.css           # Cấu hình CSS toàn cục với Tailwind CSS

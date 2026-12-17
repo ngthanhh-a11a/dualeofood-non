@@ -23,11 +23,11 @@ fi
 
 ENV_FILE="/mnt/c/Users/ADMIN/Desktop/test-bandoan/backend/.env"
 if [ -f "$ENV_FILE" ]; then
-    MONGO_URI=$(grep -E '^MONGO_URI=' "$ENV_FILE" | cut -d '=' -f2- | tr -d '"' | tr -d "'")
+    MONGO_URI=$(grep -E '^MONGO_URI=' "$ENV_FILE" | cut -d '=' -f2- | tr -d '"' | tr -d "'" | tr -d '\r')
 fi
 
 if [ -z "$MONGO_URI" ]; then
-    MONGO_URI="mongodb://localhost:27017/dualeo_food"
+    MONGO_URI="mongodb://127.0.0.1:27017/bandoan"
 fi
 
 echo "[$(date)] Đang giải nén file sao lưu..."
@@ -38,6 +38,12 @@ DUMP_FOLDER=$(find "$TEMP_RESTORE_DIR" -mindepth 1 -maxdepth 2 -type d -name "du
 
 if [ -z "$DUMP_FOLDER" ]; then
     DUMP_FOLDER="$TEMP_RESTORE_DIR"
+fi
+
+# Nếu file .bson nằm trong thư mục con theo tên database (vd: dump_*/bandoan/*.bson), trỏ thẳng vào thư mục đó
+BSON_DIR=$(find "$DUMP_FOLDER" -type f -name "*.bson" -printf '%h\n' | sort -u | head -n 1)
+if [ -n "$BSON_DIR" ]; then
+    DUMP_FOLDER="$BSON_DIR"
 fi
 
 echo "[$(date)] Đang phục hồi dữ liệu vào MongoDB bằng mongorestore..."

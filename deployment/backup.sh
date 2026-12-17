@@ -14,11 +14,11 @@ RETENTION_DAYS=7
 # Lấy MONGO_URI từ file .env nếu có, nếu không thì dùng mặc định
 ENV_FILE="/mnt/c/Users/ADMIN/Desktop/test-bandoan/backend/.env"
 if [ -f "$ENV_FILE" ]; then
-    MONGO_URI=$(grep -E '^MONGO_URI=' "$ENV_FILE" | cut -d '=' -f2- | tr -d '"' | tr -d "'")
+    MONGO_URI=$(grep -E '^MONGO_URI=' "$ENV_FILE" | cut -d '=' -f2- | tr -d '"' | tr -d "'" | tr -d '\r')
 fi
 
 if [ -z "$MONGO_URI" ]; then
-    MONGO_URI="mongodb://localhost:27017/dualeo_food"
+    MONGO_URI="mongodb://127.0.0.1:27017/bandoan"
 fi
 
 echo "[$(date)] Bắt đầu tiến trình sao lưu..."
